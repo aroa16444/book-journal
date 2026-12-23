@@ -2,114 +2,50 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8f1ea">
 <title>Book Journal</title>
 <style>
-:root{--bg:#f8f1ea;--panel:#fffaf6;--ink:#60463f;--muted:#927a70;--accent:#a8798a;--soft:#ebd8d9;--line:#e5d3cb;--shadow:0 10px 30px #60463f12}
-[data-theme=dark]{--bg:#30231f;--panel:#44332e;--ink:#f7e5d6;--muted:#d0b8ad;--accent:#e8bfc9;--soft:#59413d;--line:#6b5149;--shadow:0 10px 30px #0003}
+:root{--bg:#f8f1ec;--paper:#fffaf6;--ink:#59433f;--muted:#987d77;--pink:#d9aeb9;--pink2:#f0dce1;--brown:#76584e;--line:#eadbd4;--shadow:0 8px 25px #79594d12}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,serif}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.ghost{background:transparent}
-header{max-width:1200px;margin:auto;padding:22px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(28px,5vw,40px);margin:0;color:var(--accent);letter-spacing:.3px}h2{font-size:25px;margin:0}h3{margin:0 0 8px}
-small,.muted{color:var(--muted)}.brand small{display:block;letter-spacing:1px}
-.wrap{max-width:1200px;margin:auto;padding:10px 22px 40px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 18px}
-select,input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%}
-select{width:auto;min-width:130px}.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px}
-nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
-nav{padding:12px;height:max-content;max-height:75vh;overflow:auto}
-nav button{display:block;width:100%;text-align:left;border:0;background:transparent;margin:2px 0;padding:9px 11px;color:var(--muted)}
-nav button.active,nav button:hover{background:var(--soft);color:var(--ink)}
-.content{padding:22px;min-height:500px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
-.book{min-width:0}.cover{aspect-ratio:3/4;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:linear-gradient(145deg,#d9b6be,#c8b6a1);box-shadow:var(--shadow);overflow:hidden}
-.cover span{font-size:11px;letter-spacing:1px}.cover strong{font-size:19px;overflow-wrap:anywhere}.cover em{font-size:12px}
-.book-title{font-weight:bold;margin:7px 0 0}.book-author{font-size:13px;color:var(--muted)}
-.add-tile{aspect-ratio:3/4;border:1px dashed var(--accent);border-radius:12px;background:transparent;color:var(--accent);font-size:17px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}
-.item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:var(--bg)}
-.item-head{display:flex;justify-content:space-between;gap:10px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.progress{height:10px;background:var(--soft);border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent)}
-dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);width:min(520px,calc(100% - 24px));padding:22px;box-shadow:0 20px 70px #0004}
-dialog::backdrop{background:#21171388}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
-footer{text-align:center;color:var(--muted);padding:22px;font-size:13px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}nav{max-height:none;display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;width:auto}.content{padding:16px}.formgrid{grid-template-columns:1fr}header{padding:16px}.wrap{padding:8px 14px 30px}}
+body.dark{--bg:#302522;--paper:#41332f;--ink:#f4e8df;--muted:#c5aaa0;--pink:#bd8998;--pink2:#60464b;--brown:#d0a99b;--line:#604b44;--shadow:0 8px 25px #0003}
+header{padding:22px max(18px,calc((100vw - 1100px)/2));background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:27px;letter-spacing:.4px}.brand span{color:var(--pink)}.sub{font:11px Arial,sans-serif;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+main{max-width:1100px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+select,button,input,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+body.dark select,body.dark button,body.dark input,body.dark textarea{color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--brown);color:white;border-color:var(--brown)}button.soft{background:var(--pink2)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin:12px 0 25px;flex-wrap:wrap}.tab{border-radius:30px;padding:9px 16px}.tab.active{background:var(--pink2);border-color:var(--pink)}
+h1{font-size:29px;font-weight:normal;margin:0}h2{font-size:20px;font-weight:normal;margin:0 0 5px}.hint{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px}.book{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:11px;box-shadow:var(--shadow);min-width:0}
+.cover{height:190px;border-radius:10px;background:linear-gradient(145deg,#e7cbd0,#c7aaa0);display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#604843;font-size:17px;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}.book h3{font-size:16px;font-weight:normal;margin:10px 0 1px}.book p{font:12px Arial,sans-serif;color:var(--muted);margin:0}.rating{color:#b98768;letter-spacing:2px;margin-top:5px}
+.addtile{border:1.5px dashed var(--pink);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;color:var(--muted);gap:8px;font-size:15px}.plus{font:36px Georgia;color:var(--pink)}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{text-align:center;color:var(--muted);font:11px Arial,sans-serif;margin-top:38px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);width:min(440px,calc(100% - 24px));padding:22px;box-shadow:0 20px 70px #0003}dialog::backdrop{background:#21171488}form{display:grid;gap:11px}form label{font:12px Arial,sans-serif;color:var(--muted)}form input,form textarea,form select{width:100%;margin-top:4px}form textarea{min-height:75px} .formbuttons{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(max-width:500px){.brand{font-size:23px}.cover{height:165px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
-<header><div class="brand"><h1>Book Journal ♡</h1><small>UN LUGAR PARA CADA HISTORIA</small></div><button id="themeBtn" class="ghost" aria-label="Cambiar tema">☾ / ☀</button></header>
-<main class="wrap">
-<div class="toolbar"><div><small>MI DIARIO DE LECTURA</small><div class="row"><h2 id="yearTitle">2026</h2><select id="yearSelect" aria-label="Seleccionar año"></select></div></div><button id="addYear" class="primary">＋ Añadir año</button></div>
-<div class="layout"><nav id="nav"></nav><section class="content" id="view" aria-live="polite"></section></div>
-</main><footer>Hecho para guardar todas tus historias · Book Journal</footer>
-<dialog id="modal"><form id="modalForm" method="dialog"><h2 id="modalTitle">Añadir</h2><div id="modalFields" class="formgrid" style="margin-top:16px"></div><div class="modal-actions"><button type="button" id="cancelModal">Cancelar</button><button class="primary" id="saveModal" value="default">Guardar</button></div></form></dialog>
+<header><div><div class="brand">Book <span>Journal</span> ♡</div><div class="sub">un pequeño hogar para tus lecturas</div></div><button id="themeBtn" class="soft">☾ Modo oscuro</button></header>
+<main>
+<div class="top"><div><div class="sub">mi diario lector</div><h1 id="yearTitle">Mis lecturas · 2026</h1></div><div class="actions"><select id="yearSelect" aria-label="Año"></select><button id="addYear" class="soft">＋ Añadir año</button></div></div>
+<nav class="tabs"><button class="tab active" data-tab="library">Mi biblioteca</button><button class="tab" data-tab="wishlist">Wishlist</button></nav>
+<section id="content"></section>
+<footer>Hecho con cariño para guardar historias ♡ · Tus datos se guardan en este navegador.</footer>
+</main>
+<dialog id="bookDialog"><form id="bookForm"><h2 id="dialogTitle">Añadir libro</h2><input type="hidden" id="editId"><label>Título<input id="title" required maxlength="100" placeholder="Nombre del libro"></label><label>Autor/a<input id="author" maxlength="100" placeholder="Nombre de quien lo escribió"></label><label>Portada (opcional)<input id="coverFile" type="file" accept="image/*"></label><label>O enlace de imagen<input id="coverUrl" type="url" placeholder="https://..."></label><label>Género<input id="genre" placeholder="Romance, fantasía..."></label><label>Valoración<input id="rating" type="number" min="1" max="5" placeholder="1–5"></label><label>Nota<textarea id="note" placeholder="Una pequeña nota..."></textarea></label><div class="formbuttons"><button type="button" id="cancel">Cancelar</button><button class="primary" type="submit">Guardar</button></div></form></dialog>
 <script>
-const labels={
-library:"Mi biblioteca",log:"Registro de lecturas",genres:"Estadísticas por género",tbr:"TBR",bingo:"Bingo lector",current:"Leyendo actualmente",wrap:"Wrap-up mensual",favorites:"Favoritos",stats:"Estadísticas y objetivo",reviews:"Mis reseñas",series:"Sagas y series",best:"Mejor libro del año",abc:"Reto ABC",calendar:"Calendario lector",acquisitions:"Nuevas adquisiciones",wishlist:"Wishlist"
-};
-const keys=Object.keys(labels);let active="library",year=2026,modalAction=null;
-const defaultState=()=>({books:[],wishlist:[],tbr:[],log:[],reviews:[],genres:["Romance","Romantasy","Thriller","Fantasía","Deportivo"],series:[],acquisitions:[],calendar:{},bingo:[],favorites:[],goal:30,completed:0,monthlyWinners:{},abc:{},notes:{}});
-let data=JSON.parse(localStorage.getItem("bookJournalData")||"{}");
-let settings=JSON.parse(localStorage.getItem("bookJournalSettings")||'{"theme":"light","years":[2025,2026,2027]}');
-function state(){if(!data[year])data[year]=defaultState();return data[year]}
-function persist(){localStorage.setItem("bookJournalData",JSON.stringify(data));localStorage.setItem("bookJournalSettings",JSON.stringify(settings))}
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function yearOptions(){let sel=document.querySelector("#yearSelect");sel.innerHTML=[...settings.years].sort((a,b)=>a-b).map(y=>`<option value="${y}">${y}</option>`).join("");sel.value=year;document.querySelector("#yearTitle").textContent=year}
-function setTheme(){document.documentElement.dataset.theme=settings.theme;document.querySelector("#themeBtn").textContent=settings.theme==="dark"?"☀ Modo claro":"☾ Modo oscuro"}
-function renderNav(){document.querySelector("#nav").innerHTML=keys.map(k=>`<button data-key="${k}" class="${k===active?"active":""}">${labels[k]}</button>`).join("");document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{active=b.dataset.key;render()})}
-function bookCard(b,i,from){let colors=["#d9b6be,#c8b6a1","#d8c6a8,#b9a5a0","#cbb4bd,#ead9cf","#bba69b,#dfc5b9"];return `<article class="book"><div class="cover" style="background:linear-gradient(145deg,${colors[i%4]})"><span>BOOK JOURNAL · ${year}</span><strong>${esc(b.title)}</strong><em>${esc(b.author||"Autor/a")}</em></div><div class="book-title">${esc(b.title)}</div><div class="book-author">${esc(b.author||"Autor/a")} ${b.rating?`· ${"★".repeat(+b.rating)}`:""}</div><div class="actions"><button data-edit="${from}:${i}">Ver / editar</button><button data-del="${from}:${i}">Eliminar</button></div></article>`}
-function addButton(text,action="book"){return `<button class="primary" id="addItem">＋ ${text}</button>`}
-function listItems(arr,kind){return arr.length?arr.map((x,i)=>`<div class="item"><div class="item-head"><div><b>${esc(x.title||x.name||"Sin título")}</b><div class="muted">${esc(x.author||x.detail||x.genre||"")}</div></div><span>${esc(x.date||"")}</span></div><div class="actions"><button data-edit="${kind}:${i}">Editar</button><button data-del="${kind}:${i}">Eliminar</button></div></div>`).join(""):`<div class="empty">Todavía no has añadido nada aquí. ¡Este espacio es tuyo! ♡</div>`}
-function sectionHeader(title,desc,btn){return `<div class="section-head"><div><h2>${title}</h2><small>${desc||""}</small></div>${btn||""}</div>`}
-function render(){
- yearOptions();setTheme();renderNav();let s=state(),v=document.querySelector("#view"),html="";
- if(active==="library"||active==="wishlist"){
-  let arr=s[active==="library"?"books":"wishlist"],kind=active==="library"?"books":"wishlist";
-  html=sectionHeader(labels[active],active==="library"?"Todos los libros de tu colección":"Historias que quieres tener",addButton("Añadir libro"));
-  html+=`<div class="grid">${arr.map((b,i)=>bookCard(b,i,kind)).join("")}<button class="add-tile" id="addTile">＋<br>Añadir libro</button></div>`;
- }else if(active==="stats"){
-  let pct=Math.min(100,s.completed/Math.max(1,s.goal)*100);
-  html=sectionHeader(labels[active],"Tu progreso lector del año");
-  html+=`<div class="card"><h3>Objetivo anual</h3><h2>${s.completed} / ${s.goal} libros</h2><div class="progress"><i style="width:${pct}%"></i></div><div class="formgrid" style="margin-top:15px"><label>Objetivo de libros<input id="goal" type="number" min="1" value="${s.goal}"></label><label>Libros terminados<input id="completed" type="number" min="0" value="${s.completed}"></label></div></div><div class="cards"><div class="card"><b>Libros en biblioteca</b><h2>${s.books.length}</h2></div><div class="card"><b>En wishlist</b><h2>${s.wishlist.length}</h2></div><div class="card"><b>Reseñas</b><h2>${s.reviews.length}</h2></div></div>`;
- }else if(active==="genres"){
-  html=sectionHeader(labels[active],"Tus géneros y subgéneros",`<button class="primary" id="addGenre">＋ Añadir género</button>`);
-  html+=s.genres.map(g=>`<div class="item">${esc(g)} <span class="muted">· ${s.books.filter(b=>b.genre===g).length} libros</span></div>`).join("")||'<div class="empty">Añade tus géneros favoritos.</div>';
- }else if(active==="calendar"){
-  html=sectionHeader(labels[active],"Anota cada día qué has leído y cuántas páginas.");
-  html+=`<div class="formgrid"><label>Fecha<input id="calDate" type="date"></label><label>Libro<input id="calBook" placeholder="Título"></label><label>Páginas leídas<input id="calPages" type="number" min="0" placeholder="0"></label><label>Notas<input id="calNote" placeholder="Opcional"></label></div><button class="primary" id="saveDay" style="margin-top:12px">Guardar día</button>`;
-  html+=Object.entries(s.calendar).sort().map(([d,items])=>`<div class="item"><b>${d}</b>${items.map(x=>`<div>${esc(x.book)} · ${x.pages} páginas ${esc(x.note||"")}</div>`).join("")}<b>Total: ${items.reduce((a,x)=>a+ +x.pages,0)} páginas</b></div>`).join("");
- }else if(active==="abc"){
-  html=sectionHeader(labels[active],"La primera letra del título cuenta tal como está escrito.");
-  html+=`<div class="grid">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>`<label class="card"><b style="font-size:24px;color:var(--accent)">${l}</b><input data-abc="${l}" value="${esc(s.abc[l]||"")}" placeholder="Título para ${l}"></label>`).join("")}</div>`;
- }else if(active==="tbr"||active==="current"||active==="favorites"||active==="acquisitions"||active==="series"||active==="bingo"||active==="reviews"||active==="log"||active==="wrap"||active==="best"){
-  const map={tbr:"tbr",current:"currentList",favorites:"favorites",acquisitions:"acquisitions",series:"series",bingo:"bingo",reviews:"reviews",log:"log",wrap:"wrapList",best:"bestList"};let k=map[active];s[k] ||= [];
-  html=sectionHeader(labels[active],"Añade y organiza tus registros.",addButton(active==="reviews"?"Añadir reseña":active==="series"?"Añadir saga":active==="acquisitions"?"Registrar adquisición":"Añadir elemento"));
-  html+=listItems(s[k],k);
- }else html=sectionHeader(labels[active],"Tu espacio personal de lectura.")+`<textarea id="generalNote" rows="8" placeholder="Escribe aquí tus ideas, notas o recuerdos...">${esc(s.notes[active]||"")}</textarea><button class="primary" id="saveNote">Guardar notas</button>`;
- v.innerHTML=html;bindView();
-}
-function fieldsFor(kind,obj={}){
- let common=[["title","Título"],["author","Autor/a"],["genre","Género"],["start","Fecha de inicio"],["end","Fecha de finalización"],["rating","Valoración (1-5)"],["detail","Notas"]];
- let fields=kind==="books"?common:kind==="wishlist"?[["title","Título"],["author","Autor/a"],["price","Precio aproximado"],["priority","Prioridad"],["date","Fecha añadida"],["detail","Notas"]]:kind==="reviews"?[["title","Título del libro"],["author","Autor/a"],["rating","Valoración (1-5)"],["genre","Género"],["detail","Reseña"]]:kind==="acquisitions"?[["title","Título"],["author","Autor/a"],["date","Fecha de llegada"],["origin","Comprado o regalo"],["price","Precio (opcional)"],["detail","De quién / notas"]]:kind==="series"?[["title","Nombre de la saga"],["author","Autor/a"],["detail","Libros y orden"]]:kind==="genres"?[["title","Nombre del género"]]:[["title","Título / nombre"],["author","Autor/a"],["date","Fecha"],["detail","Notas"]];
- return fields.map(([k,l])=>`<label class="${k==="detail"?"full":""}">${l}<input name="${k}" value="${esc(obj[k]||"")}" ${["start","end","date"].includes(k)?"type=date":k==="rating"?"type=number min=1 max=5":k==="price"?"type=text":""}></label>`).join("");
-}
-function openModal(kind,index=null){let arr=state()[kind]||[];let obj=index===null?{}:arr[index];modalAction={kind,index};document.querySelector("#modalTitle").textContent=index===null?"Añadir elemento":"Editar elemento";document.querySelector("#modalFields").innerHTML=fieldsFor(kind,obj||{});document.querySelector("#modal").showModal()}
-function bindView(){
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{let [k,i]=b.dataset.del.split(":");if(confirm("¿Eliminar este elemento?")){state()[k].splice(+i,1);persist();render()}});
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{let [k,i]=b.dataset.edit.split(":");openModal(k,+i)});
- ["addItem","addTile"].forEach(id=>{let b=document.getElementById(id);if(b)b.onclick=()=>openModal(active==="library"?"books":active==="wishlist"?"wishlist":({tbr:"tbr",current:"currentList",favorites:"favorites",acquisitions:"acquisitions",series:"series",bingo:"bingo",reviews:"reviews",log:"log",wrap:"wrapList",best:"bestList"}[active]))});
- let ag=document.querySelector("#addGenre");if(ag)ag.onclick=()=>openModal("genres");
- let goal=document.querySelector("#goal"),completed=document.querySelector("#completed");if(goal)goal.onchange=()=>{state().goal=Math.max(1,+goal.value||1);persist();render()};if(completed)completed.onchange=()=>{state().completed=Math.max(0,+completed.value||0);persist();render()};
- document.querySelectorAll("[data-abc]").forEach(i=>i.onchange=()=>{state().abc[i.dataset.abc]=i.value;persist()});
- let save=document.querySelector("#saveDay");if(save)save.onclick=()=>{let d=document.querySelector("#calDate").value;if(!d)return alert("Elige una fecha.");state().calendar[d] ||= [];state().calendar[d].push({book:document.querySelector("#calBook").value,pages:+document.querySelector("#calPages").value||0,note:document.querySelector("#calNote").value});persist();render()};
- let sn=document.querySelector("#saveNote");if(sn)sn.onclick=()=>{state().notes[active]=document.querySelector("#generalNote").value;persist();alert("Notas guardadas.")};
-}
-document.querySelector("#modalForm").onsubmit=e=>{e.preventDefault();if(!modalAction)return;let {kind,index}=modalAction;let obj=Object.fromEntries(new FormData(e.target).entries());if(kind==="genres"){state().genres.push(obj.title)}else{state()[kind] ||= [];if(index===null)state()[kind].push(obj);else state()[kind][index]=obj;if(kind==="books"&&obj.end)state().completed=Math.max(state().completed,state().books.filter(b=>b.end).length)}persist();document.querySelector("#modal").close();render()};
-document.querySelector("#cancelModal").onclick=()=>document.querySelector("#modal").close();
-document.querySelector("#themeBtn").onclick=()=>{settings.theme=settings.theme==="dark"?"light":"dark";persist();setTheme()};
-document.querySelector("#yearSelect").onchange=e=>{year=+e.target.value;render()};
-document.querySelector("#addYear").onclick=()=>{let y=prompt("¿Qué año quieres añadir? (por ejemplo, 2028)");if(!y)return;y=+y;if(!Number.isInteger(y)||y<1900||y>3000)return alert("Introduce un año válido.");if(!settings.years.includes(y))settings.years.push(y);year=y;persist();render()};
-yearOptions();render();
+const $=s=>document.querySelector(s), state={year:2026,years:[2025,2026,2027],tab:"library",dark:false,data:{}};
+const key=y=>String(y);
+function bucket(){if(!state.data[key(state.year)])state.data[key(state.year)]={library:[],wishlist:[]};return state.data[key(state.year)]}
+function save(){localStorage.setItem("bookJournalStage1",JSON.stringify({years:state.years,data:state.data,dark:state.dark}));}
+function load(){try{const d=JSON.parse(localStorage.getItem("bookJournalStage1")||"{}");if(d.years?.length)state.years=d.years;if(d.data)state.data=d.data;state.dark=!!d.dark}catch(e){}}
+function refreshYears(){let s=$("#yearSelect");s.innerHTML="";state.years.sort((a,b)=>a-b).forEach(y=>{let o=document.createElement("option");o.value=y;o.textContent=y;s.append(o)});s.value=state.year;$("#yearTitle").textContent=(state.tab==="library"?"Mis lecturas":"Mi wishlist")+" · "+state.year}
+function render(){document.body.classList.toggle("dark",state.dark);$("#themeBtn").textContent=state.dark?"☀ Modo claro":"☾ Modo oscuro";refreshYears();document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));let items=bucket()[state.tab];let title=state.tab==="library"?"Tu biblioteca":"Libros que sueñas tener";let desc=state.tab==="library"?"Todas tus historias, reunidas en un mismo lugar.":"Tu lista de próximas lecturas y deseos literarios.";$("#content").innerHTML=`<h2>${title}</h2><p class="hint">${desc}</p><div class="grid" id="bookGrid"></div>`;let grid=$("#bookGrid");if(!items.length){let e=document.createElement("div");e.className="empty";e.textContent=state.tab==="library"?"Tu estantería está esperando sus primeras historias. ♡":"Todavía no has añadido libros a tu wishlist. ♡";grid.append(e)}
+items.forEach((b,i)=>{let card=document.createElement("article");card.className="book";let cover=document.createElement("div");cover.className="cover";if(b.cover){let img=document.createElement("img");img.src=b.cover;img.alt="Portada de "+b.title;cover.append(img)}else cover.textContent=b.title;card.append(cover);let h=document.createElement("h3");h.textContent=b.title;let p=document.createElement("p");p.textContent=b.author||"Autor/a sin indicar";card.append(h,p);if(b.rating){let r=document.createElement("div");r.className="rating";r.textContent="★".repeat(+b.rating)+"☆".repeat(5-(+b.rating));card.append(r)}let row=document.createElement("div");row.className="actions";row.style.marginTop="9px";let edit=document.createElement("button");edit.textContent="Editar";edit.className="soft";edit.onclick=()=>openForm(b.id);let del=document.createElement("button");del.textContent="×";del.title="Eliminar";del.onclick=()=>{if(confirm("¿Eliminar este libro?")){bucket()[state.tab]=items.filter(x=>x.id!==b.id);save();render()}};row.append(edit,del);card.append(row);grid.append(card)});
+let add=document.createElement("button");add.className="book addtile";add.innerHTML='<span class="plus">＋</span><span>Añadir libro</span>';add.onclick=()=>openForm();grid.append(add)}
+function openForm(id){let b=id?bucket()[state.tab].find(x=>x.id===id):null;$("#bookForm").reset();$("#editId").value=b?.id||"";$("#dialogTitle").textContent=b?"Editar libro":"Añadir libro";$("#title").value=b?.title||"";$("#author").value=b?.author||"";$("#genre").value=b?.genre||"";$("#rating").value=b?.rating||"";$("#note").value=b?.note||"";$("#coverUrl").value=b?.cover||"";$("#bookDialog").showModal()}
+$("#bookForm").addEventListener("submit",async e=>{e.preventDefault();let id=$("#editId").value;let old=id?bucket()[state.tab].find(x=>x.id===id):null;let cover=$("#coverUrl").value.trim()||old?.cover||"";let file=$("#coverFile").files[0];if(file){if(file.size>1200000){alert("La imagen pesa demasiado. Elige una de menos de 1,2 MB.");return}cover=await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(file)})}let item={id:id||String(Date.now()),title:$("#title").value.trim(),author:$("#author").value.trim(),genre:$("#genre").value.trim(),rating:$("#rating").value,note:$("#note").value.trim(),cover};let list=bucket()[state.tab];if(old)list[list.indexOf(old)]=item;else list.push(item);save();$("#bookDialog").close();render()});
+$("#cancel").onclick=()=>$("#bookDialog").close();$("#yearSelect").onchange=e=>{state.year=+e.target.value;render()};$("#addYear").onclick=()=>{let v=prompt("¿Qué año quieres añadir?");let y=Number(v);if(Number.isInteger(y)&&y>=1900&&y<=2200&&!state.years.includes(y)){state.years.push(y);state.year=y;save();render()}else if(v!==null)alert("Escribe un año válido que todavía no exista.")};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render()});$("#themeBtn").onclick=()=>{state.dark=!state.dark;save();render()};
+load();render();
 </script></body></html>
