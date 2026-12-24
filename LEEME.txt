@@ -1,0 +1,35 @@
+BOOK JOURNAL — VERSIÓN INSTALABLE, SIN CUENTAS NI SINCRONIZACIÓN
+
+QUÉ INCLUYE
+- Todas las secciones de Book Journal, incluido el torneo de Libro del año, Bingo y Sagas.
+- Guardado automático en el almacenamiento local del navegador (localStorage).
+- Exportar copia de seguridad e importar una copia.
+- Instalación como aplicación web (PWA) con iconos propios.
+- Caché para abrir la aplicación sin conexión después de la primera visita y carga correcta.
+
+CÓMO PUBLICAR EN GITHUB PAGES
+1. Descomprime este ZIP.
+2. Sube TODOS los archivos de esta carpeta a la raíz del repositorio de GitHub, no solo index.html.
+3. Sustituye los archivos anteriores cuando GitHub lo pregunte y pulsa Commit changes.
+4. Espera a que GitHub Pages publique los cambios.
+
+CÓMO INSTALAR EN IPHONE
+1. Abre la web publicada usando Safari.
+2. Pulsa Compartir.
+3. Elige “Añadir a pantalla de inicio”.
+4. Confirma “Añadir”.
+
+CÓMO INSTALAR EN ORDENADOR
+Abre la web en un navegador compatible y usa el icono/menú “Instalar aplicación” si aparece.
+
+DATOS Y COPIAS DE SEGURIDAD
+- No hay registro, contraseña, servidor ni sincronización entre dispositivos.
+- Los datos se guardan automáticamente en el navegador y dispositivo donde uses la app.
+- Para conservarlos, pulsa “Exportar copia” dentro de Book Journal y guarda el archivo JSON en un lugar seguro.
+- Para recuperar datos, pulsa “Importar copia” y selecciona el archivo JSON.
+- Importar una copia sustituye los datos actuales de Book Journal en ese navegador.
+- Si borras los datos del navegador, cambias de navegador o dispositivo, o se pierde el dispositivo, la copia exportada será necesaria para recuperar la información.
+- La primera visita necesita conexión a internet. Después, la caché permite abrir la app sin conexión. Algunas funciones que dependen de imágenes alojadas en webs externas pueden necesitar internet.
+
+PRIVACIDAD
+Esta versión no envía tus lecturas a un servidor ni crea cuentas. No compartas el archivo de copia de seguridad, ya que contiene tus datos personales de lectura.
