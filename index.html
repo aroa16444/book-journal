@@ -56,13 +56,13 @@ function render(){
 }
 function bookCard(b,mode){return `<article class="book" data-open="${b.id}" data-mode="${mode}"><div class="cover">${b.cover?`<img src="${b.cover}">`:`<span>${esc(b.title||'Nuevo libro')}</span>`}</div><strong>${esc(b.title)}</strong><small>${esc(b.author||'Autor desconocido')}</small></article>`}
 function renderBooks(v,d,mode){
- let arr=d[mode];
+ let arr=(mode==='library'?d.books:d.wishlist);
  v.innerHTML=`<div class="row"><h2>${mode==='library'?'Mi biblioteca':'Wishlist'}</h2><button class="primary" id="addBook">＋ Añadir libro</button></div><div class="grid">${arr.map(b=>bookCard(b,mode)).join('')||'<div class="empty">Todavía no hay libros. Añade el primero con ＋</div>'}</div>`;
  $('#addBook').onclick=()=>bookForm(mode);
  v.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>bookForm(mode,el.dataset.open));
 }
 function bookForm(mode,id){
- let d=yearData(),arr=d[mode],b=arr.find(x=>x.id===id)||{id:uid(),title:'',author:'',genre:'',status:'Pendiente',rating:0,pages:'',review:'',characters:'',quotes:'',start:'',finish:'',cover:''};
+ let d=yearData(),arr=(mode==='library'?d.books:d.wishlist),b=arr.find(x=>x.id===id)||{id:uid(),title:'',author:'',genre:'',status:'Pendiente',rating:0,pages:'',review:'',characters:'',quotes:'',start:'',finish:'',cover:''};
  showModal(`<div class="row"><h2>${id?'Editar libro':'Añadir libro'}</h2><button id="close">✕</button></div>
  <div class="formgrid">
  ${field('Título','title',b.title)}${field('Autor','author',b.author)}${field('Género','genre',b.genre,'text',genreOptions())}
@@ -74,7 +74,7 @@ function bookForm(mode,id){
  <div class="actions"><button class="primary" id="saveBook">Guardar</button>${id?'<button class="danger" id="deleteBook">Eliminar</button>':''}</div>`);
  $('#close').onclick=closeModal;
  $('#saveBook').onclick=()=>{['title','author','genre','pages','start','finish','status','rating','cover','characters','quotes'].forEach(k=>b[k]=$('#f_'+k)?.value||'');b.review=$('#f_review').value;b.rating=Math.max(0,Math.min(5,Number(b.rating)||0));if(!arr.some(x=>x.id===b.id))arr.push(b);save();closeModal();render()};
- if(id)$('#deleteBook').onclick=()=>{if(confirm('¿Eliminar este libro?')){d[mode]=arr.filter(x=>x.id!==id);save();closeModal();render()}};
+ if(id)$('#deleteBook').onclick=()=>{if(confirm('¿Eliminar este libro?')){if(mode==='library')d.books=arr.filter(x=>x.id!==id);else d.wishlist=arr.filter(x=>x.id!==id);save();closeModal();render()}};
 }
 function field(label,key,val,type='text',opts=null){let input=opts?`<select id="f_${key}"><option value="">—</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="f_${key}" type="${type}" value="${esc(val)}">`;return `<div class="field"><label>${label}</label>${input}</div>`}
 function genreOptions(){return state.genres.map(g=>g.name)}
