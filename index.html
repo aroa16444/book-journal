@@ -71,9 +71,16 @@ function bookForm(mode,id){
  ${field('Portada (URL opcional)','cover',b.cover)}
  </div><div class="field"><label>Tu reseña</label><textarea id="f_review">${esc(b.review)}</textarea></div>
  <div class="formgrid">${field('Personajes favoritos','characters',b.characters)}${field('Citas favoritas','quotes',b.quotes)}</div>
- <div class="actions"><button class="primary" id="saveBook">Guardar</button>${id?'<button class="danger" id="deleteBook">Eliminar</button>':''}</div>`);
+ <div class="actions"><button class="primary" id="saveBook">Guardar</button>${id&&mode==='wishlist'?'<button id="moveBook">Pasar a biblioteca</button>':''}${id?'<button class="danger" id="deleteBook">Eliminar</button>':''}</div>`);
  $('#close').onclick=closeModal;
  $('#saveBook').onclick=()=>{['title','author','genre','pages','start','finish','status','rating','cover','characters','quotes'].forEach(k=>b[k]=$('#f_'+k)?.value||'');b.review=$('#f_review').value;b.rating=Math.max(0,Math.min(5,Number(b.rating)||0));if(!arr.some(x=>x.id===b.id))arr.push(b);save();closeModal();render()};
+ if(id&&mode==='wishlist')$('#moveBook').onclick=()=>{
+ if(!confirm('¿Pasar este libro a Mi biblioteca y quitarlo de Wishlist?'))return;
+ const moved={...b,status:'Pendiente'};
+ ['title','author','genre','pages','start','finish','cover','characters','quotes'].forEach(k=>moved[k]=$('#f_'+k)?.value||'');
+ moved.review=$('#f_review').value;moved.rating=Math.max(0,Math.min(5,Number($('#f_rating').value)||0));
+ d.books.push(moved);d.wishlist=d.wishlist.filter(x=>x.id!==id);save();closeModal();active='library';render();
+ };
  if(id)$('#deleteBook').onclick=()=>{if(confirm('¿Eliminar este libro?')){if(mode==='library')d.books=arr.filter(x=>x.id!==id);else d.wishlist=arr.filter(x=>x.id!==id);save();closeModal();render()}};
 }
 function field(label,key,val,type='text',opts=null){let input=opts?`<select id="f_${key}"><option value="">—</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="f_${key}" type="${type}" value="${esc(val)}">`;return `<div class="field"><label>${label}</label>${input}</div>`}
@@ -105,5 +112,86 @@ $('#modalback').onclick=e=>{if(e.target.id==='modalback')closeModal()};
 $('#themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render()};
 $('#yearSelect').onchange=e=>{state.currentYear=Number(e.target.value);save();render()};
 $('#addYear').onclick=()=>{let y=Number(prompt('¿Qué año quieres añadir?'));if(y>=1900&&y<=2200&&!state.years.includes(y)){state.years.push(y);state.currentYear=y;save();render()}};
+// Additional sections, stored per year.
+const extras=[['tbr','TBR'],['reading','Leyendo'],['favorites','Favoritos'],['acq','Adquisiciones'],['series','Sagas'],['bingo','Bingo'],['abc','ABC'],['monthly','Wrap-up'],['best','Libro del año']];
+sections.push(...extras);
+const baseRender=render;
+render=function(){baseRender();if(extras.some(x=>x[0]===active))extraView($('#view'),yearData());};
+function ext(d){return d.extra||(d.extra={tbr:[],fav:[],acq:[],series:[],bingo:[],abc:{},monthly:{},best:{months:{},matches:[]}})}
+const opt=(arr,val='')=>arr.map(([v,n])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(n)}</option>`).join('');
+const bookOpts=d=>[['','— Elige un libro —'],...d.books.map(b=>[b.id,b.title])];
+function selectField(label,id,options,val=''){return `<div class="field"><label>${esc(label)}</label><select id="${id}">${opt(options,val)}</select></div>`}
+function modalAction(title,body,saveFn){showModal(`<div class="row"><h2>${esc(title)}</h2><button id="close">✕</button></div>${body}<div class="actions"><button class="primary" id="extSave">Guardar</button></div>`);$('#close').onclick=closeModal;$('#extSave').onclick=()=>{if(saveFn()!==false){save();closeModal();render()}}}
+function extraView(v,d){let e=ext(d), title=extras.find(x=>x[0]===active)[1];v.innerHTML=`<h2>${title}</h2><div id="extraBody"></div>`;let body=$('#extraBody');
+const btn=(id,t)=>`<button class="primary" id="${id}">${t}</button>`;
+const list=(arr,fn)=>arr.map(fn).join('')||'<p class="muted">Todavía no hay entradas.</p>';
+const bind=(sel,fn)=>body.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
+if(active==='reading'||active==='favorites'){
+ let books=d.books.filter(b=>active==='reading'?b.status==='Leyendo':e.fav.includes(b.id));
+ body.innerHTML=`<div class="grid">${books.map(b=>bookCard(b,'library')).join('')}</div>${active==='favorites'?btn('favAdd','Gestionar favoritos'):''}<p class="muted">${active==='reading'?'Marca un libro como Leyendo en su ficha.':''}</p>`;
+ bind('[data-open]',el=>bookForm('library',el.dataset.open));if($('#favAdd'))$('#favAdd').onclick=()=>{modalAction('Favoritos',d.books.map(b=>`<label class="listitem"><input style="width:auto" type="checkbox" data-fav="${esc(b.id)}" ${e.fav.includes(b.id)?'checked':''}> ${esc(b.title)}</label>`).join(''),()=>{e.fav=[...document.querySelectorAll('[data-fav]:checked')].map(x=>x.dataset.fav)})};return;
+}
+if(active==='tbr'){
+ body.innerHTML=btn('tbrAdd','＋ Añadir a TBR')+list(e.tbr,(t,i)=>`<div class="listitem"><b>${esc(t.title)}</b><div class="muted">${esc([t.genre,t.priority,t.month,t.season].filter(Boolean).join(' · '))}</div><div class="actions"><button data-tedit="${i}">Editar</button><button data-tread="${i}">Empezar lectura</button><button data-tdel="${i}">Eliminar</button></div></div>`);
+ const form=(i)=>{let t=e.tbr[i]||{title:'',genre:'',priority:'Media',month:'',season:''};modalAction('TBR',`<div class="formgrid">${field('Título','tt',t.title)}${field('Género','tg',t.genre,'text',genreOptions())}${field('Prioridad','tp',t.priority,'text',['Alta','Media','Baja'])}${field('Mes (opcional)','tm',t.month,'month')}${field('Estación','ts',t.season,'text',['Primavera','Verano','Otoño','Invierno'])}</div>`,()=>{let x={};for(let [k,id] of Object.entries({title:'tt',genre:'tg',priority:'tp',month:'tm',season:'ts'}))x[k]=$('#f_'+id).value;if(!x.title.trim())return false;if(i===undefined)e.tbr.push(x);else e.tbr[i]=x})};$('#tbrAdd').onclick=()=>form();bind('[data-tedit]',el=>form(+el.dataset.tedit));bind('[data-tdel]',el=>{if(confirm('¿Eliminar entrada?')){e.tbr.splice(+el.dataset.tdel,1);save();render()}});bind('[data-tread]',el=>{let t=e.tbr[+el.dataset.tread];let b=d.books.find(b=>b.title===t.title);if(b)b.status='Leyendo';else d.books.push({id:uid(),title:t.title,genre:t.genre,status:'Leyendo'});e.tbr.splice(+el.dataset.tread,1);save();active='reading';render()});return;
+}
+if(active==='acq'){
+ body.innerHTML=btn('acqAdd','＋ Registrar adquisición')+list(e.acq,(a,i)=>`<div class="listitem"><b>${esc(d.books.find(b=>b.id===a.id)?.title||'Libro eliminado')}</b><div>${esc(a.date)} · ${esc(a.origin)} · ${esc(a.price)} ${esc(a.gift)}</div><button data-adel="${i}">Eliminar registro</button></div>`);
+ $('#acqAdd').onclick=()=>modalAction('Nueva adquisición',selectField('Libro de la biblioteca','aid',bookOpts(d))+`<div class="formgrid">${field('Fecha de llegada','ad','','date')}${field('Origen','ao','Comprado','text',['Comprado','Regalo'])}${field('Precio (opcional)','ap','','number')}${field('Quién lo regaló','ag','')}</div>`,()=>{let id=$('#aid').value;if(!id)return false;e.acq.push({id,date:$('#f_ad').value,origin:$('#f_ao').value,price:$('#f_ap').value,gift:$('#f_ag').value})});bind('[data-adel]',el=>{if(confirm('¿Eliminar registro?')){e.acq.splice(+el.dataset.adel,1);save();render()}});return;
+}
+if(active==='series'){
+ body.innerHTML=btn('sadd','＋ Crear saga')+list(e.series,(s,i)=>`<div class="listitem"><h3>${esc(s.name)}</h3>${s.ids.map(id=>{let b=d.books.find(b=>b.id===id);return b?`<div>${b.status==='Terminado'?'✓':'○'} ${esc(b.title)}</div>`:''}).join('')}<button data-se="${i}">Editar saga</button></div>`);
+ const form=i=>{let s=e.series[i]||{name:'',ids:[]};modalAction('Saga',field('Nombre','sn',s.name)+`<p>Selecciona los libros en el orden de la biblioteca; puedes reordenarlos escribiendo sus números separados por comas.</p><div>${d.books.map((b,j)=>`${j+1}. ${esc(b.title)}`).join('<br>')}</div>${field('Orden (ej. 2,1,3)','so',s.ids.map(id=>d.books.findIndex(b=>b.id===id)+1).join(','))}`,()=>{let name=$('#f_sn').value.trim();if(!name)return false;let ids=[...new Set($('#f_so').value.split(',').map(n=>d.books[Number(n.trim())-1]?.id).filter(Boolean))];let x={name,ids};if(i===undefined)e.series.push(x);else e.series[i]=x})};$('#sadd').onclick=()=>form();bind('[data-se]',el=>form(+el.dataset.se));return;
+}
+if(active==='bingo'){
+ body.innerHTML=btn('badd','＋ Crear bingo')+` <button id="template">Plantilla 3 × 3</button>`+list(e.bingo,(b,i)=>`<div class="listitem"><h3>${esc(b.name)}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${b.cells.map((c,j)=>`<button data-bcell="${i}:${j}" style="${c.done?'background:var(--pink)':''}">${esc(c.text)}</button>`).join('')}</div><button data-bedit="${i}">Editar</button></div>`);
+ const form=(i,template=false)=>{let b=e.bingo[i]||{name:'Mi bingo',cells:[]};let preset=['Romance','Un clásico','Thriller','Fantasía','Libro corto','Una saga','Portada rosa','Autor nuevo','Recomendación'];modalAction('Bingo lector',field('Nombre','bn',b.name)+`<div class="field"><label>Nueve casillas, una por línea</label><textarea id="bc">${esc((b.cells.length?b.cells.map(c=>c.text):template?preset:Array(9).fill('')).join('\n'))}</textarea></div>`,()=>{let cells=$('#bc').value.split('\n').map(x=>x.trim()).filter(Boolean);if(cells.length!==9){alert('Escribe 9 casillas.');return false}let x={name:$('#f_bn').value,cells:cells.map((text,j)=>({text,done:b.cells[j]?.done||false}))};if(i===undefined)e.bingo.push(x);else e.bingo[i]=x})};$('#badd').onclick=()=>form();$('#template').onclick=()=>form(undefined,true);bind('[data-bedit]',el=>form(+el.dataset.bedit));bind('[data-bcell]',el=>{let [i,j]=el.dataset.bcell.split(':').map(Number);e.bingo[i].cells[j].done=!e.bingo[i].cells[j].done;save();render()});return;
+}
+if(active==='abc'){
+ body.innerHTML=`<div class="formgrid">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>selectField(l,'abc'+l,[['','—'],...d.books.filter(b=>(b.title||'').trim().toUpperCase().startsWith(l)).map(b=>[b.id,b.title])],e.abc[l]||'')).join('')}</div>${btn('abcSave','Guardar')}`;$('#abcSave').onclick=()=>{'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l=>e.abc[l]=$('#abc'+l).value);save()};return;
+}
+if(active==='monthly'){
+ let months=Array.from({length:12},(_,i)=>[String(i+1),new Date(2026,i,1).toLocaleDateString('es',{month:'long'})]);body.innerHTML=selectField('Mes','month',months,String(new Date().getMonth()+1))+`<div id="monthBody"></div>`;
+ const draw=()=>{let m=$('#month').value,x=e.monthly[m]||{};$('#monthBody').innerHTML=selectField('Mejor libro del mes','mb',bookOpts(d),x.book)+`<div class="field"><label>Resumen del mes</label><textarea id="mn">${esc(x.note||'')}</textarea></div>${btn('ms','Guardar')}`;$('#ms').onclick=()=>{e.monthly[m]={book:$('#mb').value,note:$('#mn').value};save()}};$('#month').onchange=draw;draw();return;
+}
+if(active==='best'){
+ let b=e.best;let months=Array.from({length:12},(_,i)=>String(i+1));let candidates=[...new Set(months.map(m=>e.monthly[m]?.book).filter(Boolean))];let options=[['','—'],...candidates.map(id=>[id,d.books.find(b=>b.id===id)?.title||'Libro eliminado'])];
+ body.innerHTML='<p class="muted">Elige los mejores libros en Wrap-up. Crea duelos manuales y selecciona sus ganadores para la siguiente ronda.</p>'+selectField('Primer libro','ba',options)+selectField('Segundo libro','bb',options)+btn('duel','＋ Crear duelo')+list(b.matches,(m,i)=>`<div class="listitem"><b>Duelo ${i+1}</b>${selectField('Ganador','winner'+i,[['','—'],...([m.a,m.b].map(id=>[id,d.books.find(b=>b.id===id)?.title||'Libro']))],m.winner)}<button data-win="${i}">Guardar ganador</button> <button data-md="${i}">Eliminar</button></div>`)+`<div class="field"><label>Campeón final</label><select id="champ">${opt([['','—'],...d.books.filter(x=>b.matches.some(m=>m.winner===x.id)).map(x=>[x.id,x.title])],b.champ)}</select></div>${btn('champSave','Guardar campeón')}`;
+ $('#duel').onclick=()=>{let a=$('#ba').value,c=$('#bb').value;if(!a||!c||a===c)return alert('Elige dos libros distintos.');b.matches.push({a,b:c,winner:''});save();render()};bind('[data-win]',el=>{let i=+el.dataset.win;b.matches[i].winner=$('#winner'+i).value;save();render()});bind('[data-md]',el=>{b.matches.splice(+el.dataset.md,1);save();render()});$('#champSave').onclick=()=>{b.champ=$('#champ').value;save()};return;
+}
+}
+// Calendar: per-book pages; retain existing totals as legacy entries.
+renderCalendar=function(v,d){
+ let month=Number(v.dataset.month??new Date().getMonth()),year=state.currentYear;
+ let first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),offset=(first.getDay()+6)%7;
+ const total=x=>typeof x==='number'?x:(x&&Array.isArray(x.entries)?x.entries.reduce((s,a)=>s+(Number(a.pages)||0),0):0);
+ let prefix=`${year}-${String(month+1).padStart(2,'0')}-`,cells=Array.from({length:offset},()=>'<div class="day empty"></div>');
+ for(let n=1;n<=days;n++){let key=prefix+String(n).padStart(2,'0'),p=d.pages[key];cells.push(`<button class="day" data-day="${key}"><div class="num">${n}</div><div class="pages">${p===undefined?'':total(p)}</div></button>`)}
+ v.innerHTML=`<div class="row"><h2>Calendario</h2><div><button id="prev">‹</button> <b>${first.toLocaleDateString('es-ES',{month:'long'})}</b> <button id="next">›</button></div></div><div class="calendar">${['L','M','X','J','V','S','D'].map(x=>`<div class="dayname">${x}</div>`).join('')}${cells.join('')}</div><p>Total del mes: <b>${Object.entries(d.pages).filter(([k])=>k.startsWith(prefix)).reduce((s,[,x])=>s+total(x),0)}</b></p>`;
+ v.dataset.month=month;$('#prev').onclick=()=>{v.dataset.month=(month+11)%12;renderCalendar(v,d)};$('#next').onclick=()=>{v.dataset.month=(month+1)%12;renderCalendar(v,d)};
+ v.querySelectorAll('[data-day]').forEach(el=>el.onclick=()=>{let key=el.dataset.day,old=d.pages[key],entries=old?.entries|| (typeof old==='number'?[{id:'',pages:old}]:[]);
+ modalAction(key,`<div id="entries"></div><button id="addEntry">＋ Añadir libro</button><div class="field"><label>Notas</label><textarea id="dayNote">${esc(old?.note||'')}</textarea></div>`,()=>{let rows=[...document.querySelectorAll('.entry')].map(r=>({id:r.querySelector('select').value,pages:Math.max(0,Math.floor(Number(r.querySelector('input').value)||0))}));d.pages[key]={entries:rows,note:$('#dayNote').value}});
+ const add=(a={id:'',pages:''})=>{let r=document.createElement('div');r.className='entry formgrid';r.innerHTML=selectField('Libro','unused',[['','Sin asignar'],...d.books.map(b=>[b.id,b.title])],a.id).replace('id="unused"','')+`<div class="field"><label>Páginas</label><input type="number" min="0" step="1" value="${esc(a.pages)}"></div><button class="remove">Quitar</button>`;$('#entries').appendChild(r);r.querySelector('.remove').onclick=()=>r.remove()};entries.forEach(add);if(!entries.length)add();$('#addEntry').onclick=()=>add();
+ });
+};
+// Genre statistics and review search.
+const oldStats=renderStats;
+renderStats=function(v,d){oldStats(v,d);let counts={};d.books.filter(b=>b.status==='Terminado').forEach(b=>{let g=b.genre||'Sin género';counts[g]=(counts[g]||0)+1});v.insertAdjacentHTML('beforeend',`<h3>Lecturas por género</h3>${Object.entries(counts).map(([g,n])=>`<div class="listitem">${esc(g)} · ${n}</div>`).join('')||'<p class="muted">Sin lecturas terminadas.</p>'}`)};
+const oldReviews=renderReviews;
+renderReviews=function(v,d){oldReviews(v,d);v.insertAdjacentHTML('afterbegin','<input id="reviewSearch" placeholder="Buscar por título, autor o género" style="margin-bottom:12px">');$('#reviewSearch').oninput=e=>{let q=e.target.value.toLowerCase();v.querySelectorAll('[data-open]').forEach(el=>{let b=d.books.find(b=>b.id===el.dataset.open);el.style.display=[b?.title,b?.author,b?.genre].join(' ').toLowerCase().includes(q)?'':'none'})}};
+// Enrich the book form with cover upload and wishlist metadata.
+const oldBookForm=bookForm;
+bookForm=function(mode,id){oldBookForm(mode,id);let d=yearData(),b=(mode==='library'?d.books:d.wishlist).find(x=>x.id===id)||{};
+ let actions=$('#saveBook').parentElement;
+ actions.insertAdjacentHTML('beforebegin',`<div class="field"><label>Subgénero</label><input id="subgenre" value="${esc(b.subgenre||'')}" list="subopts"><datalist id="subopts">${state.genres.flatMap(g=>g.sub||[]).map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></div><div class="field"><label>Subir portada desde el dispositivo</label><input id="coverFile" type="file" accept="image/*"></div>${mode==='wishlist'?`<div class="formgrid">${field('Precio aproximado','price',b.price||'','number')}${field('Prioridad','priority',b.priority||'Media','text',['Alta','Media','Baja'])}${field('Fecha añadida','added',b.added||'','date')}</div>`:''}`);
+ let search=document.createElement('div');search.className='field';search.innerHTML='<button id="findBook">Buscar datos del libro</button><div id="foundBooks"></div>';actions.before(search);
+ $('#findBook').onclick=async()=>{let q=$('#f_title').value.trim();if(!q)return alert('Escribe primero el título.');let area=$('#foundBooks');area.textContent='Buscando…';try{let r=await fetch('https://openlibrary.org/search.json?limit=6&title='+encodeURIComponent(q));if(!r.ok)throw Error();let data=await r.json();area.innerHTML='';for(let doc of data.docs){let button=document.createElement('button');button.textContent=doc.title+' · '+(doc.author_name||[]).join(', ');area.appendChild(button);button.onclick=()=>{$('#f_title').value=doc.title;$('#f_author').value=(doc.author_name||[]).join(', ');if(doc.number_of_pages_median)$('#f_pages').value=doc.number_of_pages_median;if(doc.cover_i)$('#f_cover').value='https://covers.openlibrary.org/b/id/'+doc.cover_i+'-L.jpg';area.textContent='Datos añadidos. Guarda para confirmar.'}}if(!data.docs.length)area.textContent='No hay resultados.'}catch(e){area.textContent='No se pudo buscar. Puedes introducir los datos manualmente.'}};
+ let fileData=null;$('#coverFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('Elige una imagen de menos de 1,5 MB.');e.target.value='';return}let r=new FileReader();r.onload=()=>{fileData=r.result};r.readAsDataURL(f)};
+ let saveBtn=$('#saveBook'),oldSave=saveBtn.onclick;saveBtn.onclick=()=>{let before=new Set((mode==='library'?d.books:d.wishlist).map(x=>x.id));if(fileData)$('#f_cover').value=fileData;oldSave();let arr=mode==='library'?d.books:d.wishlist;let target=id?arr.find(x=>x.id===id):arr.find(x=>!before.has(x.id));if(target){target.subgenre=$('#subgenre').value; if(mode==='wishlist')for(let k of ['price','priority','added'])target[k]=$('#f_'+k).value;save()}};
+ if(id&&mode==='wishlist'){let move=$('#moveBook'),oldMove=move.onclick;move.onclick=()=>{let sub=$('#subgenre').value;if(fileData)$('#f_cover').value=fileData;let n=d.books.length;oldMove();if(d.books.length>n){let moved=d.books[d.books.length-1];moved.subgenre=sub;ext(d).acq.push({id:moved.id,date:new Date().toISOString().slice(0,10),origin:'Comprado',price:b.price||'',gift:''});save()}}}
+};
+// Add a backup export to help move data between devices.
+const backupBtn=document.createElement('button');backupBtn.textContent='Exportar copia';backupBtn.onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='book-journal-copia.json';a.click();URL.revokeObjectURL(url)};document.querySelector('.topbar').appendChild(backupBtn);
+
 render();
 </script></body></html>
